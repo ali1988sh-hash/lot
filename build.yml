@@ -1,0 +1,258 @@
+name: Build APK
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.7
+      - name: Create project
+        run: |
+          mkdir -p .
+          cat > settings.gradle <<'EOF'
+          pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
+          dependencyResolutionManagement { repositories { google(); mavenCentral() } }
+          include ':app'
+          EOF
+          mkdir -p .
+          cat > build.gradle <<'EOF'
+          plugins { id 'com.android.application' version '8.5.2' apply false }
+          EOF
+          mkdir -p app
+          cat > app/build.gradle <<'EOF'
+          plugins { id 'com.android.application' }
+          android {
+              namespace 'com.gold.lot'
+              compileSdk 34
+              defaultConfig { applicationId 'com.gold.lot'; minSdk 21; targetSdk 34; versionCode 1; versionName '1.0' }
+          }
+          EOF
+          mkdir -p app/src/main
+          cat > app/src/main/AndroidManifest.xml <<'EOF'
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+            <application android:label="محاسبه لات" android:icon="@drawable/icon" android:theme="@android:style/Theme.Material.NoActionBar">
+              <activity android:name=".MainActivity" android:exported="true" android:windowSoftInputMode="adjustResize">
+                <intent-filter>
+                  <action android:name="android.intent.action.MAIN"/>
+                  <category android:name="android.intent.category.LAUNCHER"/>
+                </intent-filter>
+              </activity>
+            </application>
+          </manifest>
+          EOF
+          mkdir -p app/src/main/res/drawable
+          base64 -d > app/src/main/res/drawable/icon.png <<'EOF'
+          iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAMAAABlApw1AAABgFBMVEW0nEm9saIfHx+kYxe9pTZo
+          TyJlU0E/QDI/QEKmfETGnmHivoHe0Lz9/f0WFxgmJigJBwnppwzNiQP82Uz7xy/YlQnythD86Wv+
+          1jPvuCc1Njb+5FS4dwXy5tT7xhfu2LGqaALinAP+83WTVwPXpDLy7OQaGyFsOAH+9o1PJgHw1ZXw
+          yEzp28g0FwHSmilNRynlqiTnuE6JSgF2RATCfAH++q3z2G9tWS3qyHHnyo+7gQ+UZQkmDAD55472
+          5K/9+s/YtXLWx7NZVTHUtU8eICPWqEwrJhe0ljJyVRSqhyqMeC1wZTG4ppJCHQGrmojJuqiVhDfY
+          oRbUuI/ImUfQqWjhuWnjy6nc08dVNQqjXAHDiyxjLABzZEbcszKEaU6pmEY4NBxEPShDQ0WRemS1
+          p0r+8lZ4ZByYhHH+4TtTRxqMdFiDZSzXzcGXikP80hzDrZTYxFLdw5KCWymmknyli3HgrEqHPQCY
+          dBOekYQ+PkCekkbXxGtVVUl7czl6eE2cjoERSGvsAAAAgHRSTlP/////////////////////////
+          ////////////////////////////////////////////////////////////////////////////
+          /////////////////////////////////////////////////////////////////////xUHpOoA
+          ABnPSURBVHja7Z2HexpJ0oe1u3dfZmASw4gZGHIYgRIgkAQKKFg52LJlOadzXnt3b2/3bi/8619V
+          d09kkIWEbfTc1uPVIoHE7+2qrq4OM4yFrrmN/XsALHXabeWLWrvdWRoSQKetxGNfxUSlvXRVgI4S
+          f8X+nCQlvqBJFkRbvzzAUps2vZSIRnkwdSCbmqL/BT+H5n7AHlHjiUUZhdi5HMASjRwUr5rlpP5F
+          u6auJ5vTNoTYvgQAaX0JWn66rH+tDKM3VZ4n4dTfC30AOkz+dPIrZ0m9ydwg6gMALCnYc0G+PgqZ
+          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
+          iIeGMtNrAAAAAElFTkSuQmCC
+          EOF
+          mkdir -p app/src/main/java/com/gold/lot
+          cat > app/src/main/java/com/gold/lot/MainActivity.java <<'EOF'
+          package com.gold.lot;
+
+          import android.app.Activity;
+          import android.content.ClipData;
+          import android.content.ClipboardManager;
+          import android.os.Bundle;
+          import android.webkit.JavascriptInterface;
+          import android.webkit.WebView;
+
+          public class MainActivity extends Activity {
+              @Override
+              protected void onCreate(Bundle state) {
+                  super.onCreate(state);
+                  WebView web = new WebView(this);
+                  web.getSettings().setJavaScriptEnabled(true);
+                  web.getSettings().setDomStorageEnabled(true);
+                  web.addJavascriptInterface(this, "Android");
+                  web.loadUrl("file:///android_asset/index.html");
+                  setContentView(web);
+              }
+
+              @JavascriptInterface
+              public void copy(String text) {
+                  ClipboardManager c = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+                  c.setPrimaryClip(ClipData.newPlainText("lot", text));
+              }
+          }
+          EOF
+          mkdir -p app/src/main/assets
+          cat > app/src/main/assets/index.html <<'EOF'
+          <!doctype html>
+          <html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+          <style>
+          body{margin:0;padding:16px;background:#121821;color:#e8edf3;font-family:sans-serif;color-scheme:dark}
+          .out{border:2px solid #f0c24b;border-radius:14px;padding:14px;text-align:center;background:#1b2330}
+          #lot{font-size:56px;font-weight:bold;color:#f0c24b}
+          #warn{color:#ff8a80}
+          label{display:block;margin-top:14px;color:#9aa7b6}
+          input,select,button{box-sizing:border-box;width:100%;font-size:20px;padding:11px;border-radius:9px;border:1px solid #354153;background:#1b2330;color:#e8edf3}
+          input{direction:ltr;text-align:center}button{margin-top:12px}
+          </style></head><body>
+          <div class="out"><div>حجم (لات)</div><div id="lot">—</div><div id="info"></div><div id="warn"></div><button id="copy">کپی لات</button></div>
+          <label>نوع ریسک<select id="type"><option value="usd">دلار</option><option value="pct">درصد</option></select></label>
+          <label>مقدار ریسک<input id="risk" inputmode="decimal"></label>
+          <label id="balBox">موجودی حساب ($)<input id="bal" inputmode="decimal"></label>
+          <label>پوینت استاپ<input id="pts" inputmode="numeric"></label>
+          <label>ارزش هر پوینت برای ۱ لات ($)<input id="pv" inputmode="decimal" value="1"></label>
+          <script>
+          const $=id=>document.getElementById(id), keep=['type','risk','bal','pv'];
+          keep.forEach(k=>{const v=localStorage.getItem(k);if(v!==null)$(k).value=v});
+          const num=id=>{const t=$(id).value.replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[٫\/]/g,'.').replace(/[,٬\s]/g,'');return Number(t)};
+          const round=(x,d)=>Math.round(x*10**d+1e-7)/10**d;
+          let text='';
+          function calc(){
+            keep.forEach(k=>localStorage.setItem(k,$(k).value));
+            const pct=$('type').value==='pct';$('balBox').hidden=!pct;
+            const r=pct?num('bal')*num('risk')/100:num('risk'), pts=num('pts'), pv=num('pv');
+            text='';$('lot').textContent='—';$('warn').textContent='';$('info').textContent='';
+            if(!(r>0&&pts>0&&pv>0)){$('info').textContent='ریسک و پوینت استاپ را وارد کنید.';return}
+            const lot=round(round(r/(pts*pv),3),2);
+            if(lot<0.01){$('warn').textContent='کمتر از ۰٫۰۱ لات است. با ۰٫۰۱ ضرر '+(0.01*pts*pv).toFixed(2)+' دلار می‌شود.';return}
+            text=lot.toFixed(2);$('lot').textContent=text;
+            const real=lot*pts*pv;$('info').textContent='ضرر در SL: '+real.toFixed(2)+' دلار';
+            if(real>r*1.0001)$('warn').textContent='به خاطر گرد کردن، ضرر از ریسک انتخابی بیشتر است.';
+          }
+          ['type','risk','bal','pts','pv'].forEach(k=>$(k).addEventListener('input',calc));
+          $('copy').onclick=()=>{if(text){Android.copy(text);$('copy').textContent='کپی شد';setTimeout(()=>$('copy').textContent='کپی لات',1500)}};
+          calc();
+          </script></body></html>
+          EOF
+
+      - name: Build
+        run: gradle assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gold-lot-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
